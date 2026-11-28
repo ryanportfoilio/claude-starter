@@ -38,7 +38,7 @@ Review skills' "review ≠ fix authority" rule lifted for in-scope fixes only. S
 
 - `codex-review` + `codex-fullreview` skills, in repo `.claude/skills/` or `~/.claude/skills/`. Either missing → stop, say so.
 - Codex reachable via route review skills accept: `codex login status` = ChatGPT login, or `config.toml` in `$CODEX_HOME` (default `~/.codex`) sets `model_provider` to gateway. Neither → stop before merge, report. Never substitute self-review + call gate passed.
-- Claude Code `Agent` tool with `general-purpose` type for Step 2. Either missing → say so, skip to Step 3; Codex loop still runs in full.
+- Claude Code `Agent` tool with `general-purpose` type for Step 2. Either missing → say so, skip the 4 reviewers (Gemini reviewer's own gate still runs), then Step 3; Codex loop still runs in full.
 
 ## Step 1: Integrate
 
@@ -82,19 +82,7 @@ More files or concerns than 4 → group them. Fewer distinct areas than 4 (tiny 
 - rules: reproduce every bug before reporting it; fixtures + scratch only under `.tmp/selfreview/<area>/`; never edit repo files, never commit, never push;
 - return: confirmed findings, each w/ severity (🔴/🟡/🟢), file:line, reproduction (command + observed vs expected), suggested fix; then separate list of unconfirmed suspicions.
 
-**Gemini reviewer.** 5th reviewer, other vendor → catches what 4 Opus reviewers share blind spots on. Optional: machine without it skips quietly, never errors, never asks, never blocks. Model slug lives only here: `gemini-4-neon-high` (newer Gemini ships → change this one slug).
-
-- Gate, from session's own Bash, before launch: `test -f ~/.claude/scripts/agy-run/agy-run.mjs` and `"$LOCALAPPDATA/agy/bin/agy.exe" models 2>/dev/null | grep -q '^<slug>'` (free, no usage). Either fails → no Gemini reviewer: report line `Gemini: skipped (<runner missing | agy missing or signed out | slug not listed>)`, continue with 4 Opus reviewers. No install hints, no follow-up question.
-- Scope: whole diff, all lenses (not one area): same brief items as Opus reviewers, with the 4 areas listed as what to cover, scratch under `.tmp/selfreview/gemini/`, plus "line 1 = model id your environment reports".
-- Brief → `<run>/brief.md`, `<run>` = new folder outside repo (`mktemp -d "${TMPDIR:-/tmp}/merge-gemini-XXXXXXXX"`; `cygpath -w` for the Windows path). Literal paths in every command.
-- Launch: same message as the 4 `Agent` calls, one background Bash call (`run_in_background: true`, `timeout: 1800000`), fresh agy conversation (never `-c`/`--continue`):
-
-```bash
-cd "<repo>" && node ~/.claude/scripts/agy-run/agy-run.mjs --out "<run>/gemini.md" --log "<run>/gemini.log" -- --model <slug> --print-timeout 0 --settings '{"permissions":{"allow":["read_file(*)","read_url(*)","command(*)"],"deny":["write_file(*)","edit_file(*)"]}}' -p="Read <run-windows-path>\brief.md and answer it as it asks." > "<run>/gemini.account.json"
-```
-
-- Not sandboxed: `command(*)` can write through the shell, so "never edit repo files" rests on the brief. Runner switches to the backup account on a 429 quota hit by itself (pre-approved); `gemini.account.json` `failover: true` → report "backup account".
-- Failed run (non-zero exit, empty `gemini.md`, line 1 not a Gemini id, timeout, untrusted-folder refusal) → no relaunch: report line `Gemini: failed (<reason from gemini.log>)`, continue. Never counts as clean, never blocks.
+**Gemini reviewer.** 5th reviewer, other vendor, whole diff, read-only, optional: gate, brief, launch + result rules in [references/gemini-reviewer.md](references/gemini-reviewer.md). Launch it in the same message as the 4 `Agent` calls. Gate fails → one `Gemini: skipped (...)` report line, no error, no question; run fails → `Gemini: failed (...)`. Never blocks.
 
 **While running.** No edits, commits, or pushes: reviewers read working tree. Wait for all 4, plus Gemini's background exit when it launched. Reviewer errors, returns nothing, or report cut off → relaunch that area once, same Launch settings; fails again → area uncovered: say so in report, never count it as clean.
 

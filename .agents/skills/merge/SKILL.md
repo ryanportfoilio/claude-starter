@@ -40,7 +40,7 @@ Review skills' "review ≠ fix authority" rule lifted for in-scope fixes only. S
 - Rerun reviewer: `opus-review` (repo `.agents/skills/` first, then `~/.codex/skills/`). Not installed → `$claude-review` with `--model opus --effort high`, the repo's standing Opus review; say which ran. Fallback extra check: `ANTHROPIC_DEFAULT_OPUS_MODEL` absent from child env (presence only, never print value), since `claude-review`'s preflight checks only the Fable override; present → stop, say so. Fallback's resolved model stays unverified: report it that way. Neither reviewer → stop, say so.
 - Named review skills are invoked from this skill, not typed by user: open each one's `SKILL.md` and follow it in full; don't rely on the `$name` mention loading it.
 - Each review skill's own fail-closed preflight passes (subscription routing proven, no provider overrides, no billing prompt). Fails → stop before merge, report. Never substitute self-review + call gate passed.
-- Multi-agent tools for Step 2: inspect current tools; `multi_agent = true` alone ≠ proof. None exposed, or no fresh-context spawn option → say so, skip to Step 3; Opus loop still runs in full. Never replace the 3 reviewers with main-thread self-review and call Step 2 done.
+- Multi-agent tools for Step 2: inspect current tools; `multi_agent = true` alone ≠ proof. None exposed, or no fresh-context spawn option → say so, skip the 3 reviewers (Gemini reviewer's own gate still runs), then Step 3; Opus loop still runs in full. Never replace the 3 reviewers with main-thread self-review and call Step 2 done.
 
 ## Step 1: Integrate
 
@@ -84,19 +84,7 @@ More files or concerns than 3 → group them. Fewer distinct areas than 3 (tiny 
 - rules: reproduce every bug before reporting it; fixtures + scratch only under `.tmp/selfreview/<area>/`; never edit repo files, never commit, never push, no nested agents or reviews;
 - return: confirmed findings, each w/ severity (BLOCKING / SHOULD-FIX / NITPICK), file:line, reproduction (command + observed vs expected), suggested fix; then separate list of unconfirmed suspicions.
 
-**Gemini reviewer.** 4th reviewer, third vendor → catches what Codex-family reviewers share blind spots on. Optional: machine without it skips quietly, never errors, never asks, never blocks. Model slug lives only here: `gemini-4-neon-high` (newer Gemini ships → change this one slug).
-
-- Gate, from session's own shell, before launch: `test -f ~/.claude/scripts/agy-run/agy-run.mjs` and `"$LOCALAPPDATA/agy/bin/agy.exe" models 2>/dev/null | grep -q '^<slug>'` (free, no usage). Either fails → no Gemini reviewer: report line `Gemini: skipped (<runner missing | agy missing or signed out | slug not listed>)`, continue with 3 reviewers. No install hints, no follow-up question.
-- Scope: whole diff, all lenses (not one area): same brief items as the 3 reviewers, with the 3 areas listed as what to cover, scratch under `.tmp/selfreview/gemini/`, plus "line 1 = model id your environment reports".
-- Brief → `<run>/brief.md`, `<run>` = new folder outside repo (`mktemp -d "${TMPDIR:-/tmp}/merge-gemini-XXXXXXXX"`; `cygpath -w` for the Windows path). Literal paths in every command.
-- Launch: right after spawning the 3 agents, one shell command (agy needs network + its own home folders: sandbox blocks it → request escalation once; denied → `Gemini: skipped (sandbox)`), fresh agy conversation (never `-c`/`--continue`), 30 min cap:
-
-```bash
-cd "<repo>" && node ~/.claude/scripts/agy-run/agy-run.mjs --out "<run>/gemini.md" --log "<run>/gemini.log" -- --model <slug> --print-timeout 0 --settings '{"permissions":{"allow":["read_file(*)","read_url(*)","command(*)"],"deny":["write_file(*)","edit_file(*)"]}}' -p="Read <run-windows-path>\brief.md and answer it as it asks." > "<run>/gemini.account.json"
-```
-
-- Not sandboxed: `command(*)` can write through the shell, so "never edit repo files" rests on the brief. Runner switches to the backup account on a 429 quota hit by itself (pre-approved); `gemini.account.json` `failover: true` → report "backup account".
-- Failed run (non-zero exit, empty `gemini.md`, line 1 not a Gemini id, timeout, untrusted-folder refusal) → no relaunch: report line `Gemini: failed (<reason from gemini.log>)`, continue. Never counts as clean, never blocks.
+**Gemini reviewer.** 4th reviewer, third vendor, whole diff, read-only, optional: gate, brief, launch + result rules in [references/gemini-reviewer.md](references/gemini-reviewer.md). Launch it right after spawning the 3 agents. Gate fails → one `Gemini: skipped (...)` report line, no error, no question; run fails → `Gemini: failed (...)`. Never blocks.
 
 **While running.** No edits, commits, or pushes: reviewers read working tree. Wait for all 3, plus Gemini's command when it launched. Reviewer errors, returns nothing, or report cut off → relaunch that area once, same Launch settings; fails again → area uncovered: say so in report, never count it as clean.
 

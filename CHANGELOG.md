@@ -13,6 +13,14 @@ condensed.
 
 ### Added
 
+- An optional Gemini 4 Neon reviewer in the self-review step of `/merge` and
+  `$merge`. When Antigravity (`agy`) and the `agy-run` runner are installed and
+  signed in, the skill sends the PR diff to Gemini alongside the other
+  reviewers. Gemini works read-only: shell, web fetch and file writes are
+  denied. The PR diff and any repo files it opens go to Google, and the
+  runner switches to a backup account if the main one runs out of quota.
+  Without `agy`, the step is skipped with one report line. A failed Gemini run
+  never blocks a merge.
 - `.claude/scripts/codex-run/`, one launcher for every skill that runs the
   Codex CLI. Skills no longer type their own `codex exec` lines. The runner
   passes the prompt on stdin, so `$` and backticks reach Codex unchanged. It
