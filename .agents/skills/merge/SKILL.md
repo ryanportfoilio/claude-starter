@@ -1,6 +1,6 @@
 ---
 name: "merge"
-description: "$merge only: self-review, Opus loop, CI, squash-merge."
+description: "$merge only: self-review (+ optional Gemini), Opus loop, CI, squash-merge."
 ---
 
 # Merge via Opus review loop
@@ -26,7 +26,7 @@ Mode OFF when: user says so ("stop merging", "stop merge mode", "don't merge thi
 Per PR, mode authorizes:
 
 - commit finished work, push, open/reuse PR;
-- 3 self-review agents before Opus round 1 (Step 2), plus again before a rerun when Step 3's large-fix rule applies;
+- 3 self-review agents before Opus round 1 (Step 2), plus again before a rerun when Step 3's large-fix rule applies; plus 1 Gemini reviewer run alongside them when the machine has it (Step 2 **Gemini reviewer**), billed to user's Antigravity account (backup account on quota hit);
 - 1× `$opus-fullreview` + ≤3 Opus reruns (`$opus-review`), each billed to user's Claude subscription or Max account pool; mode = user's OK for these reruns, which review skills otherwise ask for;
 - sending scoped PR diff + needed context to Anthropic, as review skills already describe;
 - in-scope fixes for confirmed findings, committed + pushed to PR branch;
@@ -40,7 +40,7 @@ Review skills' "review ≠ fix authority" rule lifted for in-scope fixes only. S
 - Rerun reviewer: `opus-review` (repo `.agents/skills/` first, then `~/.codex/skills/`). Not installed → `$claude-review` with `--model opus --effort high`, the repo's standing Opus review; say which ran. Fallback extra check: `ANTHROPIC_DEFAULT_OPUS_MODEL` absent from child env (presence only, never print value), since `claude-review`'s preflight checks only the Fable override; present → stop, say so. Fallback's resolved model stays unverified: report it that way. Neither reviewer → stop, say so.
 - Named review skills are invoked from this skill, not typed by user: open each one's `SKILL.md` and follow it in full; don't rely on the `$name` mention loading it.
 - Each review skill's own fail-closed preflight passes (subscription routing proven, no provider overrides, no billing prompt). Fails → stop before merge, report. Never substitute self-review + call gate passed.
-- Multi-agent tools for Step 2: inspect current tools; `multi_agent = true` alone ≠ proof. None exposed, or no fresh-context spawn option → say so, skip to Step 3; Opus loop still runs in full. Never replace the 3 reviewers with main-thread self-review and call Step 2 done.
+- Multi-agent tools for Step 2: inspect current tools; `multi_agent = true` alone ≠ proof. None exposed, or no fresh-context spawn option → say so, skip the 3 reviewers (Gemini reviewer's own gate still runs), then Step 3; Opus loop still runs in full. Never replace the 3 reviewers with main-thread self-review and call Step 2 done.
 
 ## Step 1: Integrate
 
@@ -84,9 +84,11 @@ More files or concerns than 3 → group them. Fewer distinct areas than 3 (tiny 
 - rules: reproduce every bug before reporting it; fixtures + scratch only under `.tmp/selfreview/<area>/`; never edit repo files, never commit, never push, no nested agents or reviews;
 - return: confirmed findings, each w/ severity (BLOCKING / SHOULD-FIX / NITPICK), file:line, reproduction (command + observed vs expected), suggested fix; then separate list of unconfirmed suspicions.
 
-**While running.** No edits, commits, or pushes: reviewers read working tree. Wait for all 3. Reviewer errors, returns nothing, or report cut off → relaunch that area once, same Launch settings; fails again → area uncovered: say so in report, never count it as clean.
+**Gemini reviewer.** 4th reviewer, third vendor, whole diff, read-only, optional: gate, brief, launch + result rules in [references/gemini-reviewer.md](references/gemini-reviewer.md). Launch it right after spawning the 3 agents. Gate fails → one `Gemini: skipped (...)` report line, no error, no question; run fails → `Gemini: failed (...)`. Never blocks.
 
-**Triage.** Session verifies each reported finding itself (rerun reproduction or read code); reviewer's word ≠ proof. Then:
+**While running.** No edits, commits, or pushes: reviewers read working tree. Wait for all 3, plus Gemini's command when it launched. Reviewer errors, returns nothing, or report cut off → relaunch that area once, same Launch settings; fails again → area uncovered: say so in report, never count it as clean.
+
+**Triage.** Session verifies each reported finding itself (Gemini's too) (rerun reproduction or read code); reviewer's word ≠ proof. Then:
 
 - Confirmed, in scope → re-grade by scope rule (Step 3 **Scope**), fix at cause, any severity; declined NITPICK → follow-up list.
 - Unconfirmed suspicion → quick check; confirmed → fix, else note in report.
@@ -141,7 +143,7 @@ Never reset unrelated work, force-push, or push direct to target. Interrupted �
 
 ## Report
 
-Per PR: self-review first: areas that returned a usable report (N of 3; name any uncovered area, or "skipped: no agent tools"), confirmed findings (severity + 1 line each), fix commit SHA (or "0 confirmed"), suspicions left unconfirmed; any later full self-review same way, and each pre-rerun self-check's extra fixes in that round's line. Then each Opus round w/ source attribution as review skill presents it (cross-vendor: Claude reviewed Codex-written code), which skill ran reruns, surviving findings, fix commit SHAs, waivers + reasons, CI result. End w/ 1 line: `merged <PR URL> at <head SHA>`, or `blocked` + open items.
+Per PR: self-review first: areas that returned a usable report (N of 3; name any uncovered area, or "skipped: no agent tools"), Gemini line (ran / backup account / skipped + reason / failed + reason), confirmed findings (severity + 1 line each), fix commit SHA (or "0 confirmed"), suspicions left unconfirmed; any later full self-review same way, and each pre-rerun self-check's extra fixes in that round's line. Then each Opus round w/ source attribution as review skill presents it (cross-vendor: Claude reviewed Codex-written code), which skill ran reruns, surviving findings, fix commit SHAs, waivers + reasons, CI result. End w/ 1 line: `merged <PR URL> at <head SHA>`, or `blocked` + open items.
 
 After merges land (each time no PR in flight is still pending), close w/ **ELI5 recap**: super-short bullets, plain words a 5-year-old gets, no jargon/SHAs/skill names, not caveman. One bullet per merged PR = what it's for; one bullet = what session did overall. Example:
 
