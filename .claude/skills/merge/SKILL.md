@@ -1,6 +1,6 @@
 ---
 name: merge
-description: "Merge PRs: 4 fresh-context self-reviewers + fixes, then Codex loop: /codex-fullreview, fix, /codex-review reruns (3 max) until clean, then CI + squash-merge. Only when user types /merge; then every session PR goes through it + merges."
+description: "Merge PRs: 4 fresh-context Opus self-reviewers + optional Gemini reviewer + fixes, then Codex loop: /codex-fullreview, fix, /codex-review reruns (3 max) until clean, then CI + squash-merge. Only when user types /merge; then every session PR goes through it + merges."
 disable-model-invocation: true
 ---
 
@@ -27,7 +27,7 @@ Mode OFF when: user says so ("stop merging", "stop merge mode", "don't merge thi
 Per PR, mode authorizes:
 
 - commit finished work, push, open/reuse PR;
-- 4 self-review subagents before Codex round 1 (Step 2), plus again before a rerun when Step 3's large-fix rule applies, billed to user's Claude usage;
+- 4 self-review subagents before Codex round 1 (Step 2), plus again before a rerun when Step 3's large-fix rule applies, billed to user's Claude usage; plus 1 Gemini reviewer run alongside them when the machine has it (Step 2 **Gemini reviewer**), billed to user's Antigravity account (backup account on quota hit);
 - 1× `/codex-fullreview` + ≤3 `/codex-review` reruns, each billed to user's Codex sub;
 - in-scope fixes for confirmed findings, committed + pushed to PR branch;
 - squash-merge once review loop + CI both pass at same head.
@@ -82,9 +82,23 @@ More files or concerns than 4 → group them. Fewer distinct areas than 4 (tiny 
 - rules: reproduce every bug before reporting it; fixtures + scratch only under `.tmp/selfreview/<area>/`; never edit repo files, never commit, never push;
 - return: confirmed findings, each w/ severity (🔴/🟡/🟢), file:line, reproduction (command + observed vs expected), suggested fix; then separate list of unconfirmed suspicions.
 
-**While running.** No edits, commits, or pushes: reviewers read working tree. Wait for all 4. Reviewer errors, returns nothing, or report cut off → relaunch that area once, same Launch settings; fails again → area uncovered: say so in report, never count it as clean.
+**Gemini reviewer.** 5th reviewer, other vendor → catches what 4 Opus reviewers share blind spots on. Optional: machine without it skips quietly, never errors, never asks, never blocks. Model slug lives only here: `gemini-4-neon-high` (newer Gemini ships → change this one slug).
 
-**Triage.** Session verifies each reported finding itself (rerun reproduction or read code); reviewer's word ≠ proof. Then:
+- Gate, from session's own Bash, before launch: `test -f ~/.claude/scripts/agy-run/agy-run.mjs` and `"$LOCALAPPDATA/agy/bin/agy.exe" models 2>/dev/null | grep -q '^<slug>'` (free, no usage). Either fails → no Gemini reviewer: report line `Gemini: skipped (<runner missing | agy missing or signed out | slug not listed>)`, continue with 4 Opus reviewers. No install hints, no follow-up question.
+- Scope: whole diff, all lenses (not one area): same brief items as Opus reviewers, with the 4 areas listed as what to cover, scratch under `.tmp/selfreview/gemini/`, plus "line 1 = model id your environment reports".
+- Brief → `<run>/brief.md`, `<run>` = new folder outside repo (`mktemp -d "${TMPDIR:-/tmp}/merge-gemini-XXXXXXXX"`; `cygpath -w` for the Windows path). Literal paths in every command.
+- Launch: same message as the 4 `Agent` calls, one background Bash call (`run_in_background: true`, `timeout: 1800000`), fresh agy conversation (never `-c`/`--continue`):
+
+```bash
+cd "<repo>" && node ~/.claude/scripts/agy-run/agy-run.mjs --out "<run>/gemini.md" --log "<run>/gemini.log" -- --model <slug> --print-timeout 0 --settings '{"permissions":{"allow":["read_file(*)","read_url(*)","command(*)"],"deny":["write_file(*)","edit_file(*)"]}}' -p="Read <run-windows-path>\brief.md and answer it as it asks." > "<run>/gemini.account.json"
+```
+
+- Not sandboxed: `command(*)` can write through the shell, so "never edit repo files" rests on the brief. Runner switches to the backup account on a 429 quota hit by itself (pre-approved); `gemini.account.json` `failover: true` → report "backup account".
+- Failed run (non-zero exit, empty `gemini.md`, line 1 not a Gemini id, timeout, untrusted-folder refusal) → no relaunch: report line `Gemini: failed (<reason from gemini.log>)`, continue. Never counts as clean, never blocks.
+
+**While running.** No edits, commits, or pushes: reviewers read working tree. Wait for all 4, plus Gemini's background exit when it launched. Reviewer errors, returns nothing, or report cut off → relaunch that area once, same Launch settings; fails again → area uncovered: say so in report, never count it as clean.
+
+**Triage.** Session verifies each reported finding itself (Gemini's too) (rerun reproduction or read code); reviewer's word ≠ proof. Then:
 
 - Confirmed, in scope → re-grade by scope rule (Step 3 **Scope**), fix at cause, any severity; declined 🟢 → follow-up list.
 - Unconfirmed suspicion → quick check; confirmed → fix, else note in report.
@@ -139,7 +153,7 @@ Never reset unrelated work, force-push, or push direct to target. Interrupted �
 
 ## Report
 
-Per PR: self-review first: areas that returned a usable report (N of 4; name any uncovered area, or "skipped: no Agent tool"), confirmed findings (severity + 1 line each), fix commit SHA (or "0 confirmed"), suspicions left unconfirmed; any later full self-review same way, and each pre-rerun self-check's extra fixes in that round's line. Then each Codex round w/ source attribution as review skill presents it, surviving findings, fix commit SHAs, waivers + reasons, CI result. End w/ 1 line: `merged <PR URL> at <head SHA>`, or `blocked` + open items.
+Per PR: self-review first: areas that returned a usable report (N of 4; name any uncovered area, or "skipped: no Agent tool"), Gemini line (ran / backup account / skipped + reason / failed + reason), confirmed findings (severity + 1 line each), fix commit SHA (or "0 confirmed"), suspicions left unconfirmed; any later full self-review same way, and each pre-rerun self-check's extra fixes in that round's line. Then each Codex round w/ source attribution as review skill presents it, surviving findings, fix commit SHAs, waivers + reasons, CI result. End w/ 1 line: `merged <PR URL> at <head SHA>`, or `blocked` + open items.
 
 After merges land (each time no PR in flight is still pending), close w/ **ELI5 recap**: super-short bullets, plain words a 5-year-old gets, no jargon/SHAs/skill names, not caveman. One bullet per merged PR = what it's for; one bullet = what session did overall. Example:
 
