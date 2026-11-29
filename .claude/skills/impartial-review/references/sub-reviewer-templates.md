@@ -54,17 +54,12 @@ performance cost, or extra compatibility is 🟢 unless it breaks the goal
 (security, auth, and data loss keep their impact severity). Flag code, tests,
 guards, or options the goal does not need as 🟢, with the smaller version as
 the fix.
-Design documents and specs (prose that describes a contract, not code or tests):
-a missing or wrong contract, a broken guarantee, a false claim, or a test that as
-described would pass with its feature missing is a real finding, graded by its
-impact; this takes precedence over the whole goal-based downgrade above
-(another code path, a rare input, a small performance cost, extra
-compatibility). A request for more test staging or implementation detail that does not
-change what a test proves, or a case that needs two rare events at once, breaks
-no stated guarantee, ends in nothing worse than a delay that recovers on its own
-or a clean refusal, and names no missing or wrong contract, false claim or
-ineffective test, is 🟢, and its fix belongs in the change that builds the
-feature. Security, auth
+Design documents and specs: report a missing or wrong contract, a broken
+promise, a false claim, or a test that would pass with its feature missing. Rate
+requests for more test staging, and rare double-mishap cases that only cause a
+delay that recovers or a clean refusal, as 🟢; that detail belongs in the change
+that builds the feature. Security, auth and data-loss findings keep their impact
+severity. Security, auth
 and data-loss findings keep their impact severity.
 
 ## Confidence (tag every finding, separate from severity)
@@ -177,18 +172,7 @@ For every issue you suspect, run a real check before asserting.
   bypasses the migration protocol)
 🟡 SHOULD-FIX — Project-pattern inconsistency (e.g., new env var without
   reference entry, single-theme styling)
-🟢 NITPICK — Style alignment with project conventions, deferrable
-Design documents and specs (prose that describes a contract, not code or tests):
-a missing or wrong contract, a broken guarantee, a false claim, or a test that as
-described would pass with its feature missing is a real finding, graded by its
-impact; this takes precedence over the whole goal-based downgrade above
-(another code path, a rare input, a small performance cost, extra
-compatibility). A request for more test staging or implementation detail that does not
-change what a test proves, or a case that needs two rare events at once, breaks
-no stated guarantee, ends in nothing worse than a delay that recovers on its own
-or a clean refusal, and names no missing or wrong contract, false claim or
-ineffective test, is 🟢, and its fix belongs in the change that builds the
-feature. Security, auth
+🟢 NITPICK — Style alignment with project conventions, deferrable Security, auth
 and data-loss findings keep their impact severity.
 
 ## Confidence (tag every finding, separate from severity)

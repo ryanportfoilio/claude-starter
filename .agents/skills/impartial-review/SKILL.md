@@ -148,15 +148,12 @@ severity. Report code, tests, guards, or options the goal does not need as lowes
 findings whose fix is the smaller version. Manager applies the same rule when ranking,
 whatever label a reviewer gave.
 
-Design documents and specs (prose that describes a contract, not code or tests) hold a
-contract: message and file formats, guarantees, limits, decisions, and what each test must
-prove. A finding there counts when the contract is missing or wrong, a guarantee breaks, a
-claim is false, or a test as described would pass with its feature missing; such a finding is graded by its impact, and this takes precedence over the whole goal-based downgrade above (another code path, a rare input, a small performance cost, extra compatibility). A finding that only asks for more test staging or implementation detail that does not change what a test proves (timings, queue filling, fixture
-choreography, which internal function to call), or for a case that needs two rare events at once, breaks no stated guarantee, and ends in nothing worse than a delay that recovers on its own or a clean refusal, and names no missing or wrong contract, false claim or ineffective test, is
-lowest severity at most, and its fix belongs in the change that builds the feature: asking
-for that detail makes the document grow round after round without converging. Security, auth
-and data-loss findings keep their impact severity. When a fix would add more text than it
-settles, prefer the shorter fix. Manager applies this when ranking too.
+Design documents and specs: report a missing or wrong contract, a broken promise, a false
+claim, or a test that would pass with its feature missing. Rate requests for more test
+staging, and rare double-mishap cases that only cause a delay that recovers or a clean
+refusal, as lowest severity; that detail belongs in the change that builds the feature.
+Security, auth and data-loss findings keep their impact severity. Manager applies this when
+ranking too.
 
 Manager first sets aside findings whose `Scope:` differs from the run's scope hash or that sit
 on paths `--verify` reports as drifted; they need renewed review. Manager then deduplicates and
