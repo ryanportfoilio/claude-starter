@@ -54,10 +54,14 @@ performance cost, or extra compatibility is 🟢 unless it breaks the goal
 (security, auth, and data loss keep their impact severity). Flag code, tests,
 guards, or options the goal does not need as 🟢, with the smaller version as
 the fix.
-Design documents and specs: a missing or wrong contract, a broken guarantee,
-a false claim, or a test that would pass with its feature missing is a real
-finding; a request for more test staging, or a rare double-event case that
-breaks no stated guarantee and only delays or refuses, is 🟢.
+Design documents and specs (prose that describes a contract, not code or tests):
+a missing or wrong contract, a broken guarantee, a false claim, or a test that as
+described would pass with its feature missing is a real finding, graded by its
+impact; this takes precedence over the rare-input downgrade above. A request for
+more test staging that does not change what a test proves, or a case that needs
+two rare events at once, breaks no stated guarantee, and ends in nothing worse
+than a delay that recovers on its own or a clean refusal, is 🟢. Security, auth
+and data-loss findings keep their impact severity.
 
 ## Confidence (tag every finding, separate from severity)
 HIGH — verified: I read the file / grepped the call sites.
@@ -170,10 +174,14 @@ For every issue you suspect, run a real check before asserting.
 🟡 SHOULD-FIX — Project-pattern inconsistency (e.g., new env var without
   reference entry, single-theme styling)
 🟢 NITPICK — Style alignment with project conventions, deferrable
-Design documents and specs: a missing or wrong contract, a broken guarantee,
-a false claim, or a test that would pass with its feature missing is a real
-finding; a request for more test staging, or a rare double-event case that
-breaks no stated guarantee and only delays or refuses, is 🟢.
+Design documents and specs (prose that describes a contract, not code or tests):
+a missing or wrong contract, a broken guarantee, a false claim, or a test that as
+described would pass with its feature missing is a real finding, graded by its
+impact; this takes precedence over the rare-input downgrade above. A request for
+more test staging that does not change what a test proves, or a case that needs
+two rare events at once, breaks no stated guarantee, and ends in nothing worse
+than a delay that recovers on its own or a clean refusal, is 🟢. Security, auth
+and data-loss findings keep their impact severity.
 
 ## Confidence (tag every finding, separate from severity)
 HIGH — verified: I read the file / grepped, and quoted the rule verbatim.
