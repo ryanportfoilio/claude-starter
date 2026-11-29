@@ -148,6 +148,13 @@ severity. Report code, tests, guards, or options the goal does not need as lowes
 findings whose fix is the smaller version. Manager applies the same rule when ranking,
 whatever label a reviewer gave.
 
+Design documents and specs: report a missing or wrong contract, a broken promise, a false
+claim, or a test that would pass with its feature missing. Rate requests for more test
+staging, and rare double-mishap cases that only cause a delay that recovers or a clean
+refusal, as lowest severity; that detail belongs in the change that builds the feature.
+Security, auth and data-loss findings keep their impact severity. Manager applies this when
+ranking too.
+
 Manager first sets aside findings whose `Scope:` differs from the run's scope hash or that sit
 on paths `--verify` reports as drifted; they need renewed review. Manager then deduplicates and
 tries to refute findings against the same snapshot copies the reviewer read, never a different

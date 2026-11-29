@@ -53,6 +53,12 @@ performance cost, or extra compatibility is P3 unless it breaks that goal; secur
 and data-loss findings keep their impact severity. Report code, tests, guards, or options the
 goal does not need as P3 findings whose fix is the smaller version.
 
+Design documents and specs: report a missing or wrong contract, a broken promise, a
+false claim, or a test that would pass with its feature missing. Rate requests for more
+test staging, and rare double-mishap cases that only cause a delay that recovers or a
+clean refusal, as P3; that detail belongs in the change that builds the feature.
+Security, auth and data-loss findings keep their impact severity.
+
 ## Hard limits
 
 - Leaf reviewer. Spawn no agents and start no subprocess review or nested review; never

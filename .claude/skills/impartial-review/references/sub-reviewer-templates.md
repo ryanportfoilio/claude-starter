@@ -54,6 +54,12 @@ performance cost, or extra compatibility is 🟢 unless it breaks the goal
 (security, auth, and data loss keep their impact severity). Flag code, tests,
 guards, or options the goal does not need as 🟢, with the smaller version as
 the fix.
+Design documents and specs: report a missing or wrong contract, a broken
+promise, a false claim, or a test that would pass with its feature missing. Rate
+requests for more test staging, and rare double-mishap cases that only cause a
+delay that recovers or a clean refusal, as 🟢; that detail belongs in the change
+that builds the feature. Security, auth and data-loss findings keep their impact
+severity.
 
 ## Confidence (tag every finding, separate from severity)
 HIGH — verified: I read the file / grepped the call sites.
