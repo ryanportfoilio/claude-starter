@@ -59,7 +59,7 @@ must prove. A finding there counts when the contract is missing or wrong, a guar
 breaks, a claim is false, or a test as described would pass with its feature missing. A
 finding that only asks for more test staging or implementation detail (timings, queue
 filling, fixture choreography, which internal function to call), or for a case that
-needs two rare events at once and ends in nothing worse than a delay that recovers on
+needs two rare events at once, breaks no stated guarantee, and ends in nothing worse than a delay that recovers on
 its own or a clean refusal, is P3 at most, and its fix belongs in the change that builds
 the feature: asking for that detail makes the document grow round after round without
 converging. Security, auth and data-loss findings keep their impact severity. When the
