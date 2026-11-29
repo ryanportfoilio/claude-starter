@@ -148,6 +148,17 @@ severity. Report code, tests, guards, or options the goal does not need as lowes
 findings whose fix is the smaller version. Manager applies the same rule when ranking,
 whatever label a reviewer gave.
 
+Design documents, specs and interfaces hold a contract: message and file formats,
+guarantees, limits, decisions, and what each test must prove. A finding there counts
+when the contract is missing or wrong, a guarantee breaks, or a claim is false. A
+finding that asks for test staging or implementation detail (timings, queue filling,
+fixture choreography, which internal function to call), or for a case that needs two
+rare events at once and ends in nothing worse than a stall or a refusal, is lowest
+severity at most, and its fix belongs in the change that builds the feature: asking for
+that detail makes the document grow round after round without converging. When a fix
+would add more text than it settles, prefer the shorter fix. Manager applies this when
+ranking too.
+
 Manager first sets aside findings whose `Scope:` differs from the run's scope hash or that sit
 on paths `--verify` reports as drifted; they need renewed review. Manager then deduplicates and
 tries to refute findings against the same snapshot copies the reviewer read, never a different

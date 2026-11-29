@@ -53,6 +53,15 @@ performance cost, or extra compatibility is P3 unless it breaks that goal; secur
 and data-loss findings keep their impact severity. Report code, tests, guards, or options the
 goal does not need as P3 findings whose fix is the smaller version.
 
+Design documents, specs and interfaces hold a contract: message and file formats,
+guarantees, limits, decisions, and what each test must prove. Report a missing or wrong
+contract, a broken guarantee, or a false claim. Do not ask for test staging or
+implementation detail (timings, queue filling, fixture choreography, which internal
+function to call), or for a case that needs two rare events at once and ends in nothing
+worse than a stall or a refusal: that belongs in the change that builds the feature, and
+asking for it makes the document grow round after round without converging. When the fix
+for a finding would add more text than it settles, say so and propose the shorter fix.
+
 ## Hard limits
 
 - Leaf reviewer. Spawn no agents and start no subprocess review or nested review; never
