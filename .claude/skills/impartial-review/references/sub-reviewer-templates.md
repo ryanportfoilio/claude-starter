@@ -59,8 +59,7 @@ promise, a false claim, or a test that would pass with its feature missing. Rate
 requests for more test staging, and rare double-mishap cases that only cause a
 delay that recovers or a clean refusal, as 🟢; that detail belongs in the change
 that builds the feature. Security, auth and data-loss findings keep their impact
-severity. Security, auth
-and data-loss findings keep their impact severity.
+severity.
 
 ## Confidence (tag every finding, separate from severity)
 HIGH — verified: I read the file / grepped the call sites.
@@ -172,8 +171,7 @@ For every issue you suspect, run a real check before asserting.
   bypasses the migration protocol)
 🟡 SHOULD-FIX — Project-pattern inconsistency (e.g., new env var without
   reference entry, single-theme styling)
-🟢 NITPICK — Style alignment with project conventions, deferrable Security, auth
-and data-loss findings keep their impact severity.
+🟢 NITPICK — Style alignment with project conventions, deferrable
 
 ## Confidence (tag every finding, separate from severity)
 HIGH — verified: I read the file / grepped, and quoted the rule verbatim.
