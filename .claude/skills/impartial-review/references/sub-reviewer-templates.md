@@ -57,10 +57,13 @@ the fix.
 Design documents and specs (prose that describes a contract, not code or tests):
 a missing or wrong contract, a broken guarantee, a false claim, or a test that as
 described would pass with its feature missing is a real finding, graded by its
-impact; this takes precedence over the rare-input downgrade above. A request for
-more test staging that does not change what a test proves, or a case that needs
-two rare events at once, breaks no stated guarantee, and ends in nothing worse
-than a delay that recovers on its own or a clean refusal, is 🟢. Security, auth
+impact; this takes precedence over the rare-input and other-path downgrade
+above. A request for more test staging or implementation detail that does not
+change what a test proves, or a case that needs two rare events at once, breaks
+no stated guarantee, ends in nothing worse than a delay that recovers on its own
+or a clean refusal, and names no missing or wrong contract, false claim or
+ineffective test, is 🟢, and its fix belongs in the change that builds the
+feature. Security, auth
 and data-loss findings keep their impact severity.
 
 ## Confidence (tag every finding, separate from severity)
@@ -177,10 +180,13 @@ For every issue you suspect, run a real check before asserting.
 Design documents and specs (prose that describes a contract, not code or tests):
 a missing or wrong contract, a broken guarantee, a false claim, or a test that as
 described would pass with its feature missing is a real finding, graded by its
-impact; this takes precedence over the rare-input downgrade above. A request for
-more test staging that does not change what a test proves, or a case that needs
-two rare events at once, breaks no stated guarantee, and ends in nothing worse
-than a delay that recovers on its own or a clean refusal, is 🟢. Security, auth
+impact; this takes precedence over the rare-input and other-path downgrade
+above. A request for more test staging or implementation detail that does not
+change what a test proves, or a case that needs two rare events at once, breaks
+no stated guarantee, ends in nothing worse than a delay that recovers on its own
+or a clean refusal, and names no missing or wrong contract, false claim or
+ineffective test, is 🟢, and its fix belongs in the change that builds the
+feature. Security, auth
 and data-loss findings keep their impact severity.
 
 ## Confidence (tag every finding, separate from severity)
