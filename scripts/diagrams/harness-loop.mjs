@@ -124,8 +124,6 @@ function build(themeName) {
 <text class="ref accent" x="16" y="160">${linkedText([
   part("caveman", SKILL("caveman")),
   part(" · "),
-  part("RTK", "https://github.com/rtk-ai/rtk"),
-  part(" · "),
   part("STK", "https://github.com/ryanportfolio/STK"),
 ])}</text>`;
 
